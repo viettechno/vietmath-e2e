@@ -381,8 +381,21 @@ export class Api {
     });
   };
 
-  cancelOrder = (id: string, reason: string) =>
-    this.call<Order>(`/orders/${id}/cancel`, post({ reason }));
+  cancelOrder = (
+    id: string,
+    reason: string,
+    refund?: { amount: number; bankReference?: string; imageKey?: string },
+  ) => this.call<Order>(`/orders/${id}/cancel`, post(refund ? { reason, refund } : { reason }));
+
+  /** A System Admin uploads the screenshot of a transfer back to the student. */
+  uploadRefundImage = async (orderId: string, path: string, type = 'image/png') => {
+    const form = new FormData();
+    form.append('file', new Blob([await readFile(path)], { type }), basename(path));
+    return this.call<{ imageKey: string }>(`/orders/${orderId}/refund/image`, {
+      method: 'POST',
+      body: form,
+    });
+  };
 
   confirmOrder = (id: string, amountReceived?: number) =>
     this.call<unknown>(
@@ -393,8 +406,10 @@ export class Api {
   rejectOrder = (id: string, reason: string) =>
     this.call<unknown>(`/orders/${id}/reject`, post({ reason }));
 
-  recordRefund = (id: string, input: { amount: number; bankReference?: string }) =>
-    this.call<unknown>(`/orders/${id}/refund`, post(input));
+  recordRefund = (
+    id: string,
+    input: { amount: number; bankReference?: string; imageKey?: string },
+  ) => this.call<unknown>(`/orders/${id}/refund`, post(input));
 
   attemptResult = (id: string) =>
     this.call<{ score: number; totalPoints: number }>(`/attempts/${id}/result`);

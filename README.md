@@ -41,16 +41,17 @@ covers every Release Phase 1, 2, 3 and 4.6 acceptance criterion through the brow
 Wave 2, the **regression** specs (no tag; the weekly run does them): the parts that only the
 browser can show.
 
-| Spec                           | Scenarios                                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `tests/navigation.spec.ts`     | LOGIN-04, LOGIN-06, BRW-03, SYS-03 (on a phone)                                            |
-| `tests/language.spec.ts`       | I18N-02, I18N-03 (the language of the UI and of the e-mails)                               |
-| `tests/admin-language.spec.ts` | I18N-04 (every admin web page, in Vietnamese and in English)                               |
-| `tests/authoring.spec.ts`      | QB-03, QB-09 (math), QB-10 (drag and paste), PAR-08, RW-02                                 |
-| `tests/blueprints.spec.ts`     | BLP-01, BLP-02, BLP-04, BLP-05, BLP-06 (mock exam blueprints, the alert, the sample exam)  |
-| `tests/orders.spec.ts`         | ORD-01, 03, 07, 08, 12, 13 (admin web: payments, refunds, entitlements)                    |
-| `tests/sharedBank.spec.ts`     | BLP-09 (blueprints and subtopics: the disabled related topics, the content gaps)           |
-| `tests/reporting.spec.ts`      | PRG-01, PRG-02, RPT-01, LINK-04 (progress, the parent pages, the gap report, parent links) |
+| Spec                           | Scenarios                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `tests/navigation.spec.ts`     | LOGIN-04, LOGIN-06, BRW-03, SYS-03 (on a phone)                                                    |
+| `tests/language.spec.ts`       | I18N-02, I18N-03 (the language of the UI and of the e-mails)                                       |
+| `tests/admin-language.spec.ts` | I18N-04 (every admin web page, in Vietnamese and in English)                                       |
+| `tests/authoring.spec.ts`      | QB-03, QB-09 (math), QB-10 (drag and paste), PAR-08, RW-02                                         |
+| `tests/blueprints.spec.ts`     | BLP-01, BLP-02, BLP-04, BLP-05, BLP-06 (mock exam blueprints, the alert, the sample exam)          |
+| `tests/orders.spec.ts`         | ORD-01, 03, 07, 08, 12, 13 (admin web: payments, refunds, entitlements)                            |
+| `tests/student.spec.ts`        | ORD-01 to 08, 10, 13 and ATT-01, 03, 08, 09 (student web: buying, proof, refunds, exams, practice) |
+| `tests/sharedBank.spec.ts`     | BLP-09 (blueprints and subtopics: the disabled related topics, the content gaps)                   |
+| `tests/reporting.spec.ts`      | PRG-01, PRG-02, RPT-01, LINK-04 (progress, the parent pages, the gap report, parent links)         |
 
 **What the API tests cover instead.** The workflows behind the screens (registration and its
 rules, sessions, passwords, Google on the phone, staff accounts and roles, the catalog,
