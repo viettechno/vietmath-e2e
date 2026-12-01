@@ -20,6 +20,7 @@ const PAGES = [
   '/orders',
   '/entitlements',
   '/payment-settings',
+  '/reports',
   '/account',
 ] as const;
 
@@ -55,6 +56,7 @@ const SIDEBAR: Partial<Record<Who, string[]>> = {
     'Orders',
     'Entitlements',
     'Payment details',
+    'Reports',
   ],
 };
 
