@@ -494,3 +494,83 @@ test.describe('Mock exams (student web)', () => {
     ).rejects.toMatchObject({ status: 403, code: 'ENTITLEMENT_REQUIRED' });
   });
 });
+
+test.describe('Cancellations and refunds (student web)', () => {
+  test('E2E-ORD-07 · The student sees why the admin cancelled the order, the refund and its screenshot', async ({
+    page,
+    accounts,
+    admin,
+    buyablePack,
+    newBrowser,
+  }) => {
+    const student = await accounts.customer();
+    const other = await accounts.customer();
+    const order = await student.api.buy(buyablePack.id);
+    const { imageKey } = await student.api.uploadProofImage(order.id, SCREENSHOT);
+    await student.api.sendProof(order.id, { imageKey, bankReference: 'FT2627900001' });
+    const refundImage = await admin.uploadRefundImage(order.id, 'assets/two-dots.png');
+    await admin.cancelOrder(order.id, 'The student stopped paying', {
+      amount: 200000,
+      bankReference: 'FT2628011111',
+      imageKey: refundImage.imageKey,
+    });
+
+    await signIn(page, student.email, student.password);
+    await page.goto(`/orders/${order.id}`);
+    await expect(
+      page.getByText('This order was cancelled: The student stopped paying'),
+    ).toBeVisible();
+    await expect(page.getByText('Refunded: 200,000 VND')).toBeVisible();
+    await expect(page.getByText('Bank reference: FT2628011111')).toBeVisible();
+    await page.getByRole('button', { name: 'Show the screenshot' }).first().click();
+    const image = page.getByRole('img', { name: 'Screenshot of the refund' });
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
+
+    // The order is in the payment history, with its refund.
+    await page.goto('/orders');
+    await page.getByLabel('Show').selectOption('paid');
+    const row = page.getByRole('listitem').filter({ hasText: order.code });
+    await expect(row.getByText('Refunded: 200,000 VND')).toBeVisible();
+
+    // The refund screenshot opens for its owner only.
+    const url = `${apiURL}/orders/${order.id}/refund/image`;
+    expect((await fetch(url)).status).toBe(401);
+    expect(
+      (await fetch(url, { headers: { Authorization: `Bearer ${other.api.token}` } })).status,
+    ).toBe(404);
+    const second = await newBrowser();
+    await signIn(second, other.email, other.password);
+    await second.goto(`/orders/${order.id}`);
+    await expect(second.getByRole('alert')).toBeVisible();
+    await expect(second.getByText('Refunded: 200,000 VND')).toHaveCount(0);
+  });
+
+  test('E2E-ORD-08 · An overpayment: the student sees the amount received and the refund', async ({
+    page,
+    accounts,
+    admin,
+    buyablePack,
+  }) => {
+    const student = await accounts.customer();
+    const order = await student.api.buy(buyablePack.id);
+    const { imageKey } = await student.api.uploadProofImage(order.id, SCREENSHOT);
+    await student.api.sendProof(order.id, { imageKey, bankReference: 'FT2627900002' });
+    await admin.confirmOrder(order.id, 600000);
+    await admin.recordRefund(order.id, { amount: 100000, bankReference: 'FT2628011112' });
+
+    await signIn(page, student.email, student.password);
+    await page.goto(`/orders/${order.id}`);
+    await expect(page.getByText('Payment confirmed. You can start practising.')).toBeVisible();
+    await expect(page.locator('dt:has-text("Amount received") + dd')).toHaveText('600,000 VND');
+    await expect(page.getByText('Refunded: 100,000 VND')).toBeVisible();
+    // A confirmed order has no way to be cancelled by the student.
+    await expect(page.getByRole('button', { name: 'Cancel order' })).toHaveCount(0);
+
+    await page.goto('/orders');
+    await page.getByLabel('Show').selectOption('paid');
+    await expect(page.getByRole('listitem').filter({ hasText: order.code })).toBeVisible();
+  });
+});
