@@ -404,6 +404,28 @@ export class Api {
       items: { attemptId: string; mode: 'MOCK' | 'PRACTICE'; examPackId: string }[];
     }>('/attempts');
 
+  /** Starts a mock exam; the answers of its questions are left to the caller. */
+  startMock = (mockExamTemplateId: string, examPackId: string) =>
+    this.call<{ attemptId: string; questions: { orderIndex: number }[] }>(
+      '/attempts/mock',
+      post({ mockExamTemplateId, examPackId }),
+    );
+
+  answer = (attemptId: string, orderIndex: number, selectedLabel: string | null) =>
+    this.call<unknown>(`/attempts/${attemptId}/answers`, post({ orderIndex, selectedLabel }));
+
+  submit = (attemptId: string) => this.call<unknown>(`/attempts/${attemptId}/submit`, post({}));
+
+  /** A System Admin links a parent account to a student account. */
+  linkParent = (parentUserId: string, studentUserId: string) =>
+    this.call<{ id: string }>('/parent-student-links', post({ parentUserId, studentUserId }));
+
+  /** The students linked to the signed-in parent. */
+  children = () =>
+    this.call<{ items: { id: string; fullName: string }[] }>('/parents/me/children').then(
+      (r) => r.items,
+    );
+
   /** The topics of a pack that a student with the pack can practice. */
   practiceTopics = (examPackId: string) =>
     this.call<{
