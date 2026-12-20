@@ -44,7 +44,7 @@ test.describe('Orders (student web)', () => {
       page.getByText(`Write ${code} in the description of your transfer.`),
     ).toBeVisible();
 
-    // ORD-02: one open order per pack. The pack page says so and has no Buy; the API gives the same order.
+    // E2E-ORD-02: one open order per pack. The pack page says so and has no Buy; the API gives the same order.
     await page.goto(`/packs/${buyablePack.id}`);
     await expect(
       page.getByText(
@@ -375,6 +375,7 @@ test.describe('Mock exams (student web)', () => {
     ).toBeVisible();
 
     // The history lists it; the exam page of a submitted exam leads to the result.
+    // E2E-ATT-08: the history lists the attempt, newest first, and opens its result.
     await page.goto('/history');
     await expect(page.getByRole('link', { name: /Standard|shop/i })).toHaveCount(1);
     await expect(page.getByText('Submitted')).toBeVisible();
@@ -384,6 +385,58 @@ test.describe('Mock exams (student web)', () => {
     // Another student has no history.
     const other = await accounts.customer();
     expect((await other.api.attempts()).items).toHaveLength(0);
+  });
+
+  test('E2E-ATT-11 · An exam cannot be copied from the page, and the result can', async ({
+    page,
+    accounts,
+    admin,
+    buyablePack,
+  }) => {
+    const student = await accounts.customer();
+    const order = await student.api.buy(buyablePack.id);
+    await student.api.sendProof(order.id);
+    await admin.confirmOrder(order.id);
+    await signIn(page, student.email, student.password);
+    await page.goto(`/packs/${buyablePack.id}`);
+    await page.getByRole('button', { name: /^Start / }).click();
+    await expect(page).toHaveURL(/\/exams\/[0-9a-f-]+$/);
+    const questions = page.getByRole('group', { name: /^Question \d/ });
+    await expect(questions).toHaveCount(4);
+
+    // The text cannot be selected, and copy, cut and the context menu are refused.
+    const prompt = page.getByText("1 o'clock").first();
+    await expect(prompt).toHaveCSS('user-select', 'none');
+    const refused = await prompt.evaluate((el) =>
+      ['copy', 'cut', 'contextmenu', 'dragstart'].map((type) => {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        el.dispatchEvent(event);
+        return [type, event.defaultPrevented];
+      }),
+    );
+    expect(refused).toEqual([
+      ['copy', true],
+      ['cut', true],
+      ['contextmenu', true],
+      ['dragstart', true],
+    ]);
+    await prompt.click({ clickCount: 3 });
+    expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
+
+    // Answering still works.
+    const saved = page.waitForResponse(
+      (r) =>
+        r.request().method() === 'POST' && /\/attempts\/[^/]+\/answers$/.test(r.url()) && r.ok(),
+    );
+    await questions.first().getByRole('radio', { name: /^A/ }).check();
+    await saved;
+
+    // After the submit, the result is an ordinary page.
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await page.getByRole('button', { name: 'Yes, submit' }).click();
+    await expect(page).toHaveURL(/\/result$/);
+    await expect(page.locator('[data-protected="true"]')).toHaveCount(0);
+    await expect(page.getByText('Correct answer').first()).not.toHaveCSS('user-select', 'none');
   });
 
   test('E2E-ATT-03 · Without the pack: two free attempts of the whole exam, then buy', async ({
