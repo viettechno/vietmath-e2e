@@ -44,7 +44,7 @@ test.describe('Orders (student web)', () => {
       page.getByText(`Write ${code} in the description of your transfer.`),
     ).toBeVisible();
 
-    // ORD-02: one open order per pack. The pack page says so and has no Buy; the API gives the same order.
+    // E2E-ORD-02: one open order per pack. The pack page says so and has no Buy; the API gives the same order.
     await page.goto(`/packs/${buyablePack.id}`);
     await expect(
       page.getByText(
@@ -375,6 +375,7 @@ test.describe('Mock exams (student web)', () => {
     ).toBeVisible();
 
     // The history lists it; the exam page of a submitted exam leads to the result.
+    // E2E-ATT-08: the history lists the attempt, newest first, and opens its result.
     await page.goto('/history');
     await expect(page.getByRole('link', { name: /Standard|shop/i })).toHaveCount(1);
     await expect(page.getByText('Submitted')).toBeVisible();
