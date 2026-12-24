@@ -82,6 +82,7 @@ test.describe('Family plans', () => {
     await page.goto(`/packs/${buyablePack.id}`);
     await expect(page.getByText(/You have access until/)).toBeVisible();
     await expect(page.getByText(/Family plan|Personal plan/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Buy|Renew|Upgrade)/ })).toHaveCount(0);
 
     // The admin web names the account, the plan and the kind of order.
     const staff = await accounts.staff('SYSTEM_ADMIN');

@@ -423,12 +423,12 @@ test.describe('Mock exams (student web)', () => {
     await prompt.click({ clickCount: 3 });
     expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
 
-    // Answering still works.
+    // Answering still works. The clicks above can have chosen A, so this chooses another answer.
     const saved = page.waitForResponse(
       (r) =>
         r.request().method() === 'POST' && /\/attempts\/[^/]+\/answers$/.test(r.url()) && r.ok(),
     );
-    await questions.first().getByRole('radio', { name: /^A/ }).check();
+    await questions.first().getByRole('radio', { name: /^B/ }).check();
     await saved;
 
     // After the submit, the result is an ordinary page.
