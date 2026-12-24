@@ -12,6 +12,9 @@ test.describe('Registration', { tag: '@smoke' }, () => {
 
     await page.goto('/register');
     await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible();
+    // A parent account is offered first; students choose theirs and confirm their age.
+    await expect(page.getByRole('radio', { name: 'Parent' })).toBeChecked();
+    await page.getByText('Student', { exact: true }).click();
     await expect(page.getByRole('radio', { name: 'Student' })).toBeChecked();
     await page.getByLabel('Full name').fill('Minh Anh');
     await page.getByLabel('Email').fill(email);
@@ -19,6 +22,7 @@ test.describe('Registration', { tag: '@smoke' }, () => {
       .getByLabel('Phone number')
       .fill(`${phone.slice(0, 4)} ${phone.slice(4, 7)} ${phone.slice(7)}`);
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await page.getByRole('checkbox', { name: 'I am 16 or over' }).check();
     await page.getByRole('button', { name: 'Create account' }).click();
 
     await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();

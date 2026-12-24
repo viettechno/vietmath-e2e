@@ -27,6 +27,9 @@ test.describe('Navigation', () => {
   test('E2E-BRW-03 · Parents see the browser too', async ({ page, accounts }) => {
     const parent = await accounts.customer('PARENT');
     await signIn(page, parent.email, parent.password);
+    // A parent without a PIN starts in the Parent area.
+    await expect(page.getByRole('heading', { level: 1, name: 'My children' })).toBeVisible();
+    await page.goto('/');
 
     await expect(page.getByRole('heading', { name: 'Competitions for Grade 1' })).toBeVisible();
     await page
