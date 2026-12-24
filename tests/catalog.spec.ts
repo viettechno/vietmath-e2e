@@ -31,7 +31,8 @@ test.describe('Exam packs and topics', { tag: '@smoke' }, () => {
     const form = page.getByRole('form', { name: 'New exam pack' });
     await form.getByLabel('Grade').selectOption({ label: `Grade ${grade}` });
     await form.getByLabel('Competition').selectOption({ label: competition.name });
-    await form.getByLabel('Price (VND)').fill('499000');
+    await form.getByLabel('Personal price (VND)').fill('499000');
+    await form.getByLabel('Family price (VND)').fill('799000');
     await form.getByLabel('Validity').selectOption({ label: '12 months' });
     // A new pack is a draft: there is no status to choose.
     await expect(form.getByLabel('Status')).toHaveCount(0);

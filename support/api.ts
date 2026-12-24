@@ -53,7 +53,9 @@ export interface ExamPack {
   name: string;
   grade: { id: number };
   competition: Competition;
+  /** Of the personal plan. */
   price: number;
+  familyPrice: number;
   validityMonths: number;
   status: PackStatus;
 }
@@ -303,6 +305,7 @@ export class Api {
     gradeId: number;
     competitionId: string;
     price: number;
+    familyPrice: number;
     validityMonths: number;
     name?: string;
   }) => this.call<ExamPack>('/exam-packs', post(input));
@@ -372,6 +375,23 @@ export class Api {
   buy = (examPackId: string) => this.call<Order>('/orders', post({ examPackId }));
 
   order = (id: string) => this.call<Order>(`/orders/${id}`);
+
+  // Family (a parent in the Parent area)
+
+  setPin = (pin: string) =>
+    this.call<void>('/family/pin', { method: 'PUT', body: JSON.stringify({ pin }) });
+
+  /** Adds a child profile, with the consent to the privacy policy in force. */
+  addProfile = async (fullName: string) => {
+    const { privacyPolicyVersion } = await call<{ privacyPolicyVersion: string }>('/app-config');
+    return this.call<{ id: string; fullName: string }>(
+      '/parents/me/children',
+      post({ fullName, consent: { accepted: true, policyVersion: privacyPolicyVersion } }),
+    );
+  };
+
+  deleteProfile = (id: string) =>
+    this.call<void>(`/parents/me/children/${id}`, { method: 'DELETE' });
 
   /** My orders (a student), newest first. */
   /** The student's orders, newest first (the API pages them: this is the first page of the most it gives). */

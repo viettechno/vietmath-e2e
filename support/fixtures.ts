@@ -61,6 +61,7 @@ async function gradeOnePack(admin: Api, code: string): Promise<ExamPack> {
       gradeId: 1,
       competitionId: competition.id,
       price: 499000,
+      familyPrice: 799000,
       validityMonths: 12,
     });
     return admin.putOnSale(draft.id);
