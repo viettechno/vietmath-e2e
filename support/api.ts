@@ -26,7 +26,10 @@ export interface User {
 export interface AuthResponse {
   accessToken: string;
   refreshToken?: string;
-  user: User;
+  /** Who uses the device of a parent's account; null for everybody else. */
+  mode: 'PICKER' | 'PROFILE' | 'PARENT' | null;
+  /** Null on the profile screen (PICKER). */
+  user: User | null;
 }
 
 export interface Competition {
@@ -237,6 +240,8 @@ export const publicApi = {
     fullName: string;
     accountType: 'STUDENT' | 'PARENT';
     preferredLanguage?: Lang;
+    /** Students confirm that they are 16 or over. */
+    ageConfirmed?: boolean;
   }) => call<{ userId: string; otpSentTo: string }>('/auth/register', post(input)),
   verifyEmail: (userId: string, otpCode: string, deviceType: DeviceType = 'MOBILE') =>
     call<AuthResponse>('/auth/register/verify-otp', post({ userId, otpCode, deviceType })),
@@ -255,10 +260,15 @@ export class Api {
 
   /**
    * Signs in on the MOBILE slot by default, so a browser test signed in as
-   * the same user (a computer) keeps its session.
+   * the same user (a computer) keeps its session. A parent starts on the
+   * profile screen and goes on to the Parent area (no PIN is set yet).
    */
   static async login(email: string, password: string, deviceType: DeviceType = 'MOBILE') {
-    const auth = await publicApi.login(email, password, deviceType);
+    let auth = await publicApi.login(email, password, deviceType);
+    if (auth.mode === 'PICKER') {
+      auth = await call<AuthResponse>('/family/parent', { ...post({}), token: auth.accessToken });
+    }
+    if (!auth.user) throw new Error(`${email} is signed in without a user (${auth.mode})`);
     return new Api(auth.accessToken, auth.user);
   }
 

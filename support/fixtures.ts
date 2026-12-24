@@ -152,6 +152,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
           fullName,
           accountType: type,
           preferredLanguage: 'en',
+          ageConfirmed: type === 'STUDENT',
         });
         const { code } = await inbox.nextCode();
         await publicApi.verifyEmail(userId, code);
