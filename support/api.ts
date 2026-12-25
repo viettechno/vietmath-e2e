@@ -117,6 +117,10 @@ export interface QuestionInput {
   explanationImageUrls?: string[];
   isTemplate?: boolean;
   template?: QuestionTemplate | null;
+  /** CHOICE when left out. A NUMERIC question has a number instead of answer choices. */
+  answerType?: 'CHOICE' | 'NUMERIC';
+  numericAnswer?: string | null;
+  lowestTerms?: boolean;
   answerChoices: AnswerChoice[];
 }
 
