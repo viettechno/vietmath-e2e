@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { apiURL } from './env';
+import { SecondFactor } from './mfa';
 
 /**
  * A small client for the VietMath REST API (vietmath-docs/docs/en/06_API_Specifications.md).
@@ -24,12 +25,22 @@ export interface User {
 }
 
 export interface AuthResponse {
+  mfaRequired: false;
   accessToken: string;
   refreshToken?: string;
   /** Who uses the device of a parent's account; null for everybody else. */
   mode: 'PICKER' | 'PROFILE' | 'PARENT' | null;
   /** Null on the profile screen (PICKER). */
   user: User | null;
+  /** Only after setting up the second factor. */
+  recoveryCodes?: string[];
+}
+
+/** The answer to a password when a code is needed too, or has to be set up (staff). */
+export interface Challenge {
+  mfaRequired: true;
+  mfaSetupRequired: boolean;
+  challengeToken: string;
 }
 
 export interface Competition {
@@ -248,30 +259,75 @@ export const publicApi = {
   verifyEmail: (userId: string, otpCode: string, deviceType: DeviceType = 'MOBILE') =>
     call<AuthResponse>('/auth/register/verify-otp', post({ userId, otpCode, deviceType })),
   login: (email: string, password: string, deviceType: DeviceType = 'MOBILE') =>
-    call<AuthResponse>('/auth/login', post({ email, password, deviceType })),
+    call<AuthResponse | Challenge>('/auth/login', post({ email, password, deviceType })),
   /** Asks for a password-reset code; the answer is the same for an unknown address. */
   forgotPassword: (email: string) => call<unknown>('/auth/forgot-password', post({ email })),
 };
+
+/** Sets up the second factor at the first sign-in of a staff account. */
+async function setUpMFA(challengeToken: string): Promise<[AuthResponse, SecondFactor]> {
+  const { secret } = await call<{ secret: string }>('/auth/mfa/enroll', post({ challengeToken }));
+  const mfa = new SecondFactor(secret);
+  const auth = await call<AuthResponse>(
+    '/auth/mfa/enroll/confirm',
+    post({ challengeToken, code: await mfa.appCode() }),
+  );
+  mfa.recoveryCodes = auth.recoveryCodes ?? [];
+  return [auth, mfa];
+}
 
 /** Calls made as a signed-in user. */
 export class Api {
   constructor(
     readonly token: string,
     readonly user: User,
+    readonly mfa?: SecondFactor,
   ) {}
 
   /**
    * Signs in on the MOBILE slot by default, so a browser test signed in as
    * the same user (a computer) keeps its session. A parent starts on the
-   * profile screen and goes on to the Parent area (no PIN is set yet).
+   * profile screen and goes on to the Parent area (no PIN is set yet). Staff
+   * set up their second factor at the first sign-in, and need it afterwards.
    */
-  static async login(email: string, password: string, deviceType: DeviceType = 'MOBILE') {
-    let auth = await publicApi.login(email, password, deviceType);
+  static async login(
+    email: string,
+    password: string,
+    deviceType: DeviceType = 'MOBILE',
+    mfa?: SecondFactor,
+  ) {
+    const answer = await publicApi.login(email, password, deviceType);
+    let auth: AuthResponse;
+    if (!answer.mfaRequired) {
+      auth = answer;
+    } else if (answer.mfaSetupRequired) {
+      [auth, mfa] = await setUpMFA(answer.challengeToken);
+    } else {
+      if (!mfa) throw new Error(`${email} needs a code, and its second factor is not known`);
+      const code = mfa.recoveryCodes.pop() ?? (await mfa.appCode());
+      auth = await call(
+        '/auth/mfa/challenge',
+        post({ challengeToken: answer.challengeToken, code }),
+      );
+    }
     if (auth.mode === 'PICKER') {
       auth = await call<AuthResponse>('/family/parent', { ...post({}), token: auth.accessToken });
     }
     if (!auth.user) throw new Error(`${email} is signed in without a user (${auth.mode})`);
-    return new Api(auth.accessToken, auth.user);
+    return new Api(auth.accessToken, auth.user, mfa);
+  }
+
+  /** A code of this account that was not used yet: for its sign-in in a browser, or for what asks for one. */
+  async code(): Promise<string> {
+    if (!this.mfa) throw new Error(`${this.user.email} has no second factor`);
+    if (this.mfa.recoveryCodes.length === 0) {
+      const { recoveryCodes } = await this.call<{ recoveryCodes: string[] }>(
+        '/users/me/mfa/recovery-codes',
+        post({ code: await this.mfa.appCode() }),
+      );
+      this.mfa.recoveryCodes = recoveryCodes;
+    }
+    return this.mfa.recoveryCodes.pop()!;
   }
 
   private call<T>(path: string, init: RequestInit = {}) {
@@ -285,13 +341,18 @@ export class Api {
   setLanguage = (preferredLanguage: Lang) =>
     this.call<User>('/users/me', patch({ preferredLanguage }));
 
-  createStaff = (input: {
+  /** Another System Admin takes a code. */
+  createStaff = async (input: {
     email: string;
     fullName: string;
     phoneNumber: string;
     staffRole: StaffRole;
     password: string;
-  }) => this.call<User>('/users', post(input));
+  }) =>
+    this.call<User>(
+      '/users',
+      post(input.staffRole === 'SYSTEM_ADMIN' ? { ...input, code: await this.code() } : input),
+    );
 
   updateUser = (id: string, input: { fullName?: string; staffRole?: StaffRole; status?: string }) =>
     this.call<User>(`/users/${id}`, patch(input));
@@ -366,8 +427,11 @@ export class Api {
 
   // Payment details, orders and entitlements (Phase 5)
 
-  savePaymentDetails = (input: PaymentDetails) =>
-    this.call<PaymentDetails>('/payment-settings', { method: 'PUT', body: JSON.stringify(input) });
+  savePaymentDetails = async (input: PaymentDetails) =>
+    this.call<PaymentDetails>('/payment-settings', {
+      method: 'PUT',
+      body: JSON.stringify({ ...input, code: await this.code() }),
+    });
 
   paymentDetails = () => this.call<PaymentDetails>('/payment-settings');
 

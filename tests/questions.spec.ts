@@ -31,7 +31,7 @@ test.describe('Question bank', { tag: '@smoke' }, () => {
       const prompt = `${unique('What time is it')}?`;
       const editor = new QuestionEditor(page);
 
-      await signInStaff(page, creator.email, creator.password);
+      await signInStaff(page, creator);
       await page.goto(adminSite('/questions'));
       await page.getByRole('link', { name: 'New question' }).click();
       await expect(page.getByRole('heading', { name: 'New question' })).toBeVisible();
@@ -93,7 +93,7 @@ test.describe('Question bank', { tag: '@smoke' }, () => {
     await create('pears', { difficulty: 'MEDIUM' });
     await create('plums', { difficulty: 'HARD', languageMode: 'EN_VI' });
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions'));
     const results = page.getByRole('table');
     // Filters live in the URL: click, then wait for the new state.

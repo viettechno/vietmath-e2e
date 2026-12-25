@@ -23,7 +23,7 @@ test.describe('The admin web is translated', () => {
     }) => {
       const admin = await accounts.staff('SYSTEM_ADMIN');
       await admin.api.setLanguage(language);
-      await signInStaff(page, admin.email, admin.password);
+      await signInStaff(page, admin);
 
       const nav = page.getByRole('navigation', {
         name: language === 'vi' ? 'Điều hướng nhân viên' : 'Staff',

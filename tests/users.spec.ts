@@ -3,8 +3,10 @@ import { PASSWORD, uniqueEmail, uniquePhone } from '../support/data';
 import { expect, test } from '../support/fixtures';
 import {
   adminSite,
+  enterPassword,
   expectNotice,
   expectSignedOut,
+  setUpSecondFactor,
   signIn,
   signInStaff,
 } from '../support/pages/auth';
@@ -16,7 +18,7 @@ test.describe('User management', { tag: '@smoke' }, () => {
     accounts,
   }) => {
     const admin = await accounts.staff('SYSTEM_ADMIN');
-    await signInStaff(page, admin.email, admin.password);
+    await signInStaff(page, admin);
 
     for (const role of ['Content creator', 'Reviewer']) {
       const email = uniqueEmail('staff');
@@ -38,9 +40,11 @@ test.describe('User management', { tag: '@smoke' }, () => {
       await expect(page.getByText(email)).toBeVisible();
       await expect(page.getByText(/Staff since/)).toBeVisible();
 
-      // The new account signs in straight away, no email verification.
+      // The new account signs in straight away, no email verification, and sets up its second factor.
       const staffBrowser = await newBrowser();
-      await signInStaff(staffBrowser, email, 'Staff1234');
+      await enterPassword(staffBrowser, adminSite('/login'), email, 'Staff1234');
+      await staffBrowser.getByRole('button', { name: 'I have the app, continue' }).click();
+      await setUpSecondFactor(staffBrowser);
       await expect(staffBrowser).toHaveURL(adminSite('/'));
       // Accounts made by an admin start in Vietnamese, the app's default.
       await staffBrowser.getByRole('button', { name: 'English' }).first().click();
@@ -70,7 +74,7 @@ test.describe('User management', { tag: '@smoke' }, () => {
       );
     };
 
-    await signInStaff(page, admin.email, admin.password);
+    await signInStaff(page, admin);
     await setStatus('Disabled');
 
     await expectSignedOut(studentBrowser);

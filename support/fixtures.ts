@@ -1,9 +1,9 @@
 import { test as base, expect, type BrowserContextOptions, type Page } from '@playwright/test';
 import { Api, publicApi, type ExamPack, type Lang, type StaffRole, type Topic } from './api';
 import { PASSWORD, unique, uniqueEmail, uniquePhone } from './data';
-import { env } from './env';
 import { withLock } from './lock';
 import { Inbox, mailAvailable } from './mailpit';
+import { asRootAdmin } from './rootAdmin';
 import { ensurePaymentDetails, shopPack } from './shop';
 
 /** An account made for one test. */
@@ -74,16 +74,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   admin: [
     async ({}, use) => {
       const email = uniqueEmail('admin');
-      await withLock('root-admin', async () => {
-        const root = await Api.login(env.adminEmail, env.adminPassword);
-        await root.createStaff({
+      await asRootAdmin((root) =>
+        root.createStaff({
           email,
           fullName: `E2E Admin ${process.env.TEST_WORKER_INDEX}`,
           phoneNumber: uniquePhone(),
           staffRole: 'SYSTEM_ADMIN',
           password: PASSWORD,
-        });
-      });
+        }),
+      );
       const admin = await Api.login(email, PASSWORD);
       await admin.setLanguage('en');
       await use(admin);

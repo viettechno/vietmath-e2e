@@ -25,7 +25,7 @@ test.describe('Exam packs and topics', { tag: '@smoke' }, () => {
     const name = `${competition.name} Grade ${grade}`;
 
     const user = await accounts.staff('SYSTEM_ADMIN');
-    await signInStaff(page, user.email, user.password);
+    await signInStaff(page, user);
     await page.goto(adminSite('/exam-packs'));
 
     const form = page.getByRole('form', { name: 'New exam pack' });
@@ -61,7 +61,7 @@ test.describe('Exam packs and topics', { tag: '@smoke' }, () => {
     const first = unique('Time');
     const second = unique('Geometry');
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/topics'));
     const form = page.getByRole('form', { name: 'Add a topic' });
     // A topic has no competition: it is shared by everything that uses it.
@@ -83,7 +83,7 @@ test.describe('Exam packs and topics', { tag: '@smoke' }, () => {
     // Reviewers do not manage topics.
     const reviewer = await accounts.staff('REVIEWER');
     const reviewerPage = await newBrowser();
-    await signInStaff(reviewerPage, reviewer.email, reviewer.password);
+    await signInStaff(reviewerPage, reviewer);
     await reviewerPage.goto(adminSite('/topics'));
     await expect(reviewerPage.getByRole('heading', { name: 'Access denied' })).toBeVisible();
   });

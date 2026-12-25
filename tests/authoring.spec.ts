@@ -46,7 +46,7 @@ test.describe('Authoring a question', () => {
     const topic = await newTopic();
     const editor = new QuestionEditor(page);
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
 
     // English + Vietnamese is the default: every text field has a Vietnamese twin.
@@ -85,7 +85,7 @@ test.describe('Authoring a question', () => {
     const creator = await accounts.staff('CONTENT_CREATOR');
     const topic = await newTopic();
     const editor = new QuestionEditor(page);
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
     await editor.classify({ topics: [topic.nameEn] });
 
@@ -126,7 +126,7 @@ test.describe('Authoring a question', () => {
     const creator = await accounts.staff('CONTENT_CREATOR');
     const topic = await newTopic();
     const editor = new QuestionEditor(page);
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
     await editor.classify({ topics: [topic.nameEn] });
 
@@ -175,7 +175,7 @@ test.describe('Authoring a question', () => {
     const creator = await accounts.staff('CONTENT_CREATOR');
     const topic = await newTopic();
     const editor = new QuestionEditor(page);
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
     await editor.classify({ topics: [topic.nameEn], language: 'English' });
     await page.getByLabel(/Template: generate variants/).check();
@@ -218,7 +218,7 @@ test.describe('Authoring a question', () => {
       textQuestion([topic.id], unique('How many sides does a square have')),
     );
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite(`/questions/${q.id}`));
     await page.getByLabel('Difficulty').selectOption({ label: 'Hard' });
     await page.getByRole('button', { name: 'Submit for review' }).click();

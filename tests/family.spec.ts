@@ -87,7 +87,7 @@ test.describe('Family plans', () => {
     // The admin web names the account, the plan and the kind of order.
     const staff = await accounts.staff('SYSTEM_ADMIN');
     const adminPage = await newBrowser();
-    await signInStaff(adminPage, staff.email, staff.password);
+    await signInStaff(adminPage, staff);
     await adminPage.goto(adminSite(`/orders/${upgrade}`));
     await expect(adminPage.getByText(parent.email)).toBeVisible();
     await expect(adminPage.getByText('Family plan')).toBeVisible();

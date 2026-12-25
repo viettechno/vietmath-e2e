@@ -50,7 +50,7 @@ test.describe('The shared bank, topics and blueprints in several packs', () => {
     const creator = await accounts.staff('CONTENT_CREATOR');
     const geometry = await newTopic();
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/topics'));
     const form = page.getByRole('form', { name: 'Add a topic' });
     const parent = form.getByLabel('Parent topic', { exact: true });
@@ -110,7 +110,7 @@ test.describe('The shared bank, topics and blueprints in several packs', () => {
         nameVi: null,
       });
 
-      await signInStaff(page, creator.email, creator.password);
+      await signInStaff(page, creator);
       await page.goto(adminSite('/topics'));
       const edit = (name: string) => page.getByRole('button', { name: `Edit ${name}` });
 
@@ -183,7 +183,7 @@ test.describe('The shared bank, topics and blueprints in several packs', () => {
     await publish(creator, reviewer, time, 'EASY', 2);
 
     // The content-gap table is a tree, and a parent counts the questions of its subtopics.
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/content-gaps'));
     const counted = (topic: Topic, n: number) =>
       page.getByLabel(new RegExp(`^${topic.nameEn}, Easy: ${n} published`));
@@ -298,7 +298,7 @@ test.describe('The shared bank, topics and blueprints in several packs', () => {
         topicDistribution: [{ topicId: topic.id, count: 2 }],
       });
 
-      await signInStaff(page, creator.email, creator.password);
+      await signInStaff(page, creator);
       await page.goto(adminSite('/mock-exams'));
       const filter = page.getByLabel('Exam pack', { exact: true });
       await filter.selectOption({ label: timoPack.name });
