@@ -27,6 +27,8 @@ export class SecondFactor {
 
 /** RFC 6238, as the authenticator apps do it: SHA-1, 6 digits, 30 seconds. */
 function totp(secret: string, step: number): string {
+  if (!/^[A-Z2-7]+$/.test(secret))
+    throw new Error('the key of the authenticator app is not Base32');
   const bits = [...secret].map((c) => BASE32.indexOf(c).toString(2).padStart(5, '0')).join('');
   const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
   const counter = Buffer.alloc(8);

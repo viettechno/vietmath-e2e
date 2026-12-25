@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
-import { apiURL } from './env';
+import { apiURL, env } from './env';
 import { SecondFactor } from './mfa';
 
 /**
@@ -301,9 +301,18 @@ export class Api {
     if (!answer.mfaRequired) {
       auth = answer;
     } else if (answer.mfaSetupRequired) {
+      // Nobody would have the key that a run on a shared site sets up.
+      if (mfa && env.adminTOTPSecret) {
+        throw new Error(
+          `${email} has no second factor any more: set it up by hand and update E2E_ADMIN_TOTP_SECRET`,
+        );
+      }
       [auth, mfa] = await setUpMFA(answer.challengeToken);
     } else {
-      if (!mfa) throw new Error(`${email} needs a code, and its second factor is not known`);
+      if (!mfa)
+        throw new Error(
+          `${email} needs a code, and its second factor is not known. It is in .auth/ of the checkout that ran against this stack first: run the tests there, start the stack afresh (scripts/stack-down.sh, scripts/stack-up.sh), or set E2E_ADMIN_TOTP_SECRET`,
+        );
       const code = mfa.recoveryCodes.pop() ?? (await mfa.appCode());
       auth = await call(
         '/auth/mfa/challenge',

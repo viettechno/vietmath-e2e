@@ -21,6 +21,22 @@ async function savedFactor(): Promise<SecondFactor | undefined> {
   return saved && new SecondFactor(saved.secret, saved.recoveryCodes, saved.lastStep);
 }
 
+async function save(factor: SecondFactor) {
+  await mkdir('.auth', { recursive: true });
+  await writeFile(FILE, JSON.stringify(factor), { mode: 0o600 });
+}
+
+/**
+ * Checks the account before the tests. On a shared site (E2E_ADMIN_TOTP_SECRET) another run may have replaced the
+ * recovery codes since, so this run gets its own, here, where waiting for a new app code takes no test's time.
+ */
+export async function prepareRootAdmin(): Promise<void> {
+  if (!env.adminTOTPSecret) return asRootAdmin(async () => {});
+  const factor = await savedFactor();
+  if (factor) await save(new SecondFactor(factor.secret, [], factor.lastStep));
+  await asRootAdmin((root) => root.code());
+}
+
 /**
  * Runs fn as the System Admin of E2E_ADMIN_EMAIL, one worker at a time: each sign-in ends the account's
  * previous session. The first sign-in on a fresh stack sets up its second factor.
@@ -34,10 +50,7 @@ export function asRootAdmin<T>(fn: (root: Api) => Promise<T>): Promise<T> {
       return await fn(root);
     } finally {
       const used = root?.mfa ?? factor; // a code is spent, whatever came of it
-      if (used) {
-        await mkdir('.auth', { recursive: true });
-        await writeFile(FILE, JSON.stringify(used), { mode: 0o600 });
-      }
+      if (used) await save(used);
     }
   });
 }
