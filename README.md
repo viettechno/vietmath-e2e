@@ -49,7 +49,7 @@ browser can show.
 | `tests/admin-language.spec.ts` | I18N-04 (every admin web page, in Vietnamese and in English)                                       |
 | `tests/auth/mfa.spec.ts`       | MFA-03 (a remembered device)                                                                       |
 | `tests/authoring.spec.ts`      | QB-03, QB-09 (math), QB-10 (drag and paste), PAR-08, RW-02                                         |
-| `tests/numeric.spec.ts`        | QB-13, QB-14, PAR-09 (numeric questions)                                                           |
+| `tests/numeric.spec.ts`        | QB-13, QB-14, PAR-09, BLP-11, ATT-12 (numeric questions, in the bank and in exams)                 |
 | `tests/blueprints.spec.ts`     | BLP-01, BLP-02, BLP-04, BLP-05, BLP-06 (mock exam blueprints, the alert, the sample exam)          |
 | `tests/orders.spec.ts`         | ORD-01, 03, 07, 08, 12, 13 (admin web: payments, refunds, entitlements)                            |
 | `tests/student.spec.ts`        | ORD-01 to 08, 10, 13 and ATT-01, 03, 08, 09 (student web: buying, proof, refunds, exams, practice) |

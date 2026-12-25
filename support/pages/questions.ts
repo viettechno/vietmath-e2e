@@ -43,6 +43,22 @@ export function statusBadge(page: Page) {
 
 export const LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
+/** A question for API set-up that is answered with a number. */
+export function numericQuestion(
+  topicIds: string[],
+  prompt: string,
+  numericAnswer: string,
+  o: Partial<QuestionInput> = {},
+): QuestionInput {
+  return {
+    ...textQuestion(topicIds, prompt),
+    answerType: 'NUMERIC',
+    numericAnswer,
+    answerChoices: [],
+    ...o,
+  };
+}
+
 /** A question for API set-up: English text, n text answers, A correct. A question has no exam pack. */
 export function textQuestion(
   topicIds: string[],

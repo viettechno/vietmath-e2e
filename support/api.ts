@@ -131,6 +131,13 @@ export interface Question extends QuestionInput {
 
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
+/** A row of a blueprint; multiple-choice questions when the type is left out. */
+export interface TopicShare {
+  topicId: string;
+  answerType?: 'CHOICE' | 'NUMERIC';
+  count: number;
+}
+
 /** A mock exam blueprint (API Specifications §8). */
 export interface Blueprint {
   id: string;
@@ -139,7 +146,7 @@ export interface Blueprint {
   status: 'DRAFT' | 'ACTIVE' | 'RETIRED';
   totalQuestions: number;
   timeLimitMinutes: number;
-  topicDistribution: { topicId: string; count: number }[];
+  topicDistribution: TopicShare[];
   difficultyDistribution: { difficulty: Difficulty; count: number; points: number }[];
   totalPoints: number;
 }
@@ -150,7 +157,7 @@ export interface BlueprintInput {
   totalQuestions: number;
   timeLimitMinutes: number;
   status?: Blueprint['status'];
-  topicDistribution: { topicId: string; count: number }[];
+  topicDistribution: TopicShare[];
   difficultyDistribution?: { difficulty: Difficulty; count: number; points?: number }[];
 }
 
