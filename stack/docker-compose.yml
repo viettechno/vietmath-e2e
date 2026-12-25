@@ -70,9 +70,11 @@ services:
       APP_ENV: staging
       LOG_LEVEL: debug
       PUBLIC_URL: http://localhost:${E2E_PORT:-8080}
+      ADMIN_PUBLIC_URL: http://localhost:${E2E_ADMIN_PORT:-8081}
       DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379/0
       JWT_SECRET: e2e-only-jwt-secret-not-used-anywhere-else-0123456789
+      MFA_ENCRYPTION_KEY: e2e-only-mfa-key-not-used-anywhere-else-0123456789
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_FROM: no-reply@vietmath.test

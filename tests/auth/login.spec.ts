@@ -24,7 +24,7 @@ test.describe('Sign in', { tag: '@smoke' }, () => {
     test(`E2E-LOGIN-02 · Staff sign in on the admin web (${label})`, async ({ page, accounts }) => {
       const staff = await accounts.staff(role);
 
-      await signInStaff(page, staff.email, staff.password);
+      await signInStaff(page, staff);
 
       await expect(page).toHaveURL(adminSite('/'));
       await expect(page.getByText(`Signed in as ${staff.fullName} (${label}).`)).toBeVisible();

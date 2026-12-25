@@ -24,7 +24,7 @@ test.describe('Review workflow', { tag: '@smoke' }, () => {
     const prompt = unique('How many sides does a triangle have');
     const q = await creator.api.createQuestion(textQuestion([topicId], prompt));
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite(`/questions/${q.id}`));
     await page.getByRole('button', { name: 'Submit for review' }).click();
     await expectNotice(page, 'Submitted for review.');
@@ -33,7 +33,7 @@ test.describe('Review workflow', { tag: '@smoke' }, () => {
     await expect(page.getByLabel('Question (English)')).toHaveCount(0);
 
     const rp = await newBrowser();
-    await signInStaff(rp, reviewer.email, reviewer.password);
+    await signInStaff(rp, reviewer);
     await rp
       .getByRole('navigation', { name: 'Staff', exact: true })
       .getByRole('link', { name: 'Review queue' })
@@ -62,7 +62,7 @@ test.describe('Review workflow', { tag: '@smoke' }, () => {
   }) => {
     const q = await pendingWithoutVietnamese();
 
-    await signInStaff(page, reviewer.email, reviewer.password);
+    await signInStaff(page, reviewer);
     await page.goto(adminSite(`/questions/${q.id}`));
     await expect(
       page.getByText(/You can edit this question directly before approving it/),
@@ -81,7 +81,7 @@ test.describe('Review workflow', { tag: '@smoke' }, () => {
     const q = await pendingWithoutVietnamese();
     const fixedPrompt = `${q.promptTextEn} (edited)`;
 
-    await signInStaff(page, reviewer.email, reviewer.password);
+    await signInStaff(page, reviewer);
     await page.goto(adminSite(`/questions/${q.id}`));
     await page.getByLabel('Question (English)').fill(fixedPrompt);
     await page.getByLabel('Question (Vietnamese)').fill('Bây giờ là mấy giờ?');
@@ -112,7 +112,7 @@ test.describe('Review workflow', { tag: '@smoke' }, () => {
     await creator.api.act(q.id, 'submit-review');
     await reviewer.api.act(q.id, 'approve');
 
-    await signInStaff(page, reviewer.email, reviewer.password);
+    await signInStaff(page, reviewer);
     await page.goto(adminSite(`/questions/${q.id}`));
     await page.getByRole('button', { name: 'Archive' }).click();
     await expectNotice(page, 'Archived.');

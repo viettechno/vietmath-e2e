@@ -1,6 +1,7 @@
 import { mailpitAddress, mailpitRequest } from './mailpit';
 import { publicApi } from './api';
 import { env } from './env';
+import { prepareRootAdmin } from './rootAdmin';
 
 /**
  * Checks that the app is up and the admin account works before any test runs,
@@ -20,10 +21,10 @@ export default async function globalSetup() {
   }
 
   try {
-    await publicApi.login(env.adminEmail, env.adminPassword);
+    await prepareRootAdmin();
   } catch (err) {
     throw new Error(
-      `Cannot sign in as ${env.adminEmail} (E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD). (${String(err)})`,
+      `Cannot sign in as ${env.adminEmail} (E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD / E2E_ADMIN_TOTP_SECRET). (${String(err)})`,
     );
   }
 

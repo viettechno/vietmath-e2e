@@ -31,7 +31,7 @@ async function signInAdmin(
   accounts: { staff: (r: 'SYSTEM_ADMIN') => Promise<Account> },
 ) {
   const admin = await accounts.staff('SYSTEM_ADMIN');
-  await signInStaff(page, admin.email, admin.password);
+  await signInStaff(page, admin);
   return admin;
 }
 
@@ -43,7 +43,7 @@ test.describe('Orders (admin web)', () => {
     accounts,
     buyablePack,
   }) => {
-    await signInAdmin(page, accounts);
+    const admin = await signInAdmin(page, accounts);
     await page
       .getByRole('navigation', { name: 'Staff', exact: true })
       .getByRole('link', { name: 'Payment details' })
@@ -53,6 +53,7 @@ test.describe('Orders (admin web)', () => {
     await details.getByLabel('Bank', { exact: true }).fill('Test Bank');
     await details.getByLabel('Account number').fill('0123456789');
     await details.getByLabel('Account holder').fill('VIETMATH TEST');
+    await details.getByLabel('Code', { exact: true }).fill(await admin.api.code());
     await details.getByLabel('Upload a QR code').setInputFiles(SCREENSHOT);
     await expect(details.getByRole('img', { name: 'Payment QR code' })).toBeVisible();
     await details.getByRole('button', { name: 'Save', exact: true }).click();
@@ -66,6 +67,7 @@ test.describe('Orders (admin web)', () => {
     expect(first.paymentDetails.accountName).toBe('VIETMATH TEST');
 
     await details.getByLabel('Account holder').fill('VIETMATH TEST 2');
+    await details.getByLabel('Code', { exact: true }).fill(await admin.api.code());
     await details.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(
       page.getByRole('status').filter({ hasText: 'Payment details saved.' }),

@@ -9,6 +9,8 @@ export const env = {
   /** An existing System Admin; each test worker creates its own admin from it. */
   adminEmail: process.env.E2E_ADMIN_EMAIL ?? 'admin@vietmath.test',
   adminPassword: process.env.E2E_ADMIN_PASSWORD ?? 'E2eAdmin123',
+  /** The key of its authenticator app, as the site shows it (in groups). Empty on a fresh stack, where the run sets it up. */
+  adminTOTPSecret: (process.env.E2E_ADMIN_TOTP_SECRET ?? '').replace(/\s+/g, '').toUpperCase(),
   /** Domain of the throwaway email addresses the tests create. */
   mailDomain: process.env.E2E_MAIL_DOMAIN ?? 'vietmath.test',
 };

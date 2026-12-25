@@ -81,7 +81,7 @@ test.describe('Role-based access', { tag: '@smoke' }, () => {
     test(`E2E-ACL-01 · Page access: ${who}`, async ({ page, accounts }) => {
       if (who !== 'signed out') {
         const account = await accounts.staff(who);
-        await signInStaff(page, account.email, account.password);
+        await signInStaff(page, account);
       }
 
       for (const path of PAGES) {

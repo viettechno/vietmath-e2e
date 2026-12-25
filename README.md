@@ -18,7 +18,7 @@ points to the manual steps it automates.
 
 ## What is automated
 
-Wave 1, the **smoke suite** (tag `@smoke`, 37 tests, under a minute with 4 workers). It
+Wave 1, the **smoke suite** (tag `@smoke`, 38 tests, under a minute with 4 workers). It
 covers every Release Phase 1, 2, 3 and 4.6 acceptance criterion through the browser:
 
 | Spec                          | Scenarios                                                                               |
@@ -29,8 +29,9 @@ covers every Release Phase 1, 2, 3 and 4.6 acceptance criterion through the brow
 | `tests/auth/login.spec.ts`    | LOGIN-01, LOGIN-02 (each staff role), LOGIN-02a, LOGIN-03                               |
 | `tests/auth/sessions.spec.ts` | SESS-01, SESS-02                                                                        |
 | `tests/auth/password.spec.ts` | PWD-01                                                                                  |
+| `tests/auth/mfa.spec.ts`      | MFA-04 (a student turns two-factor sign-in on and off)                                  |
 | `tests/browse.spec.ts`        | BRW-01                                                                                  |
-| `tests/users.spec.ts`         | USR-01, USR-05                                                                          |
+| `tests/users.spec.ts`         | USR-01 with MFA-01 (the first sign-in of staff), USR-05                                 |
 | `tests/catalog.spec.ts`       | CAT-01, CAT-04                                                                          |
 | `tests/questions.spec.ts`     | QB-01 (text-only × 4, image-only × 2, mixed × 6 choices), QB-06                         |
 | `tests/review.spec.ts`        | RW-01, RW-03, RW-04, RW-07                                                              |
@@ -46,6 +47,7 @@ browser can show.
 | `tests/navigation.spec.ts`     | LOGIN-04, LOGIN-06, BRW-03, SYS-03 (on a phone)                                                    |
 | `tests/language.spec.ts`       | I18N-02, I18N-03 (the language of the UI and of the e-mails)                                       |
 | `tests/admin-language.spec.ts` | I18N-04 (every admin web page, in Vietnamese and in English)                                       |
+| `tests/auth/mfa.spec.ts`       | MFA-03 (a remembered device)                                                                       |
 | `tests/authoring.spec.ts`      | QB-03, QB-09 (math), QB-10 (drag and paste), PAR-08, RW-02                                         |
 | `tests/blueprints.spec.ts`     | BLP-01, BLP-02, BLP-04, BLP-05, BLP-06 (mock exam blueprints, the alert, the sample exam)          |
 | `tests/orders.spec.ts`         | ORD-01, 03, 07, 08, 12, 13 (admin web: payments, refunds, entitlements)                            |
@@ -99,15 +101,16 @@ Useful while debugging:
 
 ### Settings
 
-| Variable                                        | Default                                               | Meaning                                                                                               |
-| ----------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `BACKEND_TAG`, `WEB_TAG`, `ADMIN_WEB_TAG`       | `latest`                                              | GHCR image tags of `vietmath-backend` / `vietmath-web` / `vietmath-admin-web` (`scripts/stack-up.sh`) |
-| `BACKEND_IMAGE`, `WEB_IMAGE`, `ADMIN_WEB_IMAGE` | `ghcr.io/viettechno/vietmath-{backend,web,admin-web}` | Other images, e.g. ones built locally (with `E2E_SKIP_PULL=1`)                                        |
-| `E2E_BASE_URL`                                  | `http://localhost:8080`                               | The student web under test (web and `/api` on one origin)                                             |
-| `E2E_ADMIN_URL`                                 | `http://localhost:8081`                               | The admin web under test (staff pages; `/api` on the same origin)                                     |
-| `E2E_MAILPIT_URL`                               | `http://localhost:8025`                               | Mailpit, to read email codes. Empty: tests that need a code are skipped                               |
-| `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`         | `admin@vietmath.test`, `E2eAdmin123`                  | An existing System Admin                                                                              |
-| `E2E_MAIL_DOMAIN`                               | `vietmath.test`                                       | Domain of the email addresses the tests create                                                        |
+| Variable                                        | Default                                               | Meaning                                                                                                                                                         |
+| ----------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BACKEND_TAG`, `WEB_TAG`, `ADMIN_WEB_TAG`       | `latest`                                              | GHCR image tags of `vietmath-backend` / `vietmath-web` / `vietmath-admin-web` (`scripts/stack-up.sh`)                                                           |
+| `BACKEND_IMAGE`, `WEB_IMAGE`, `ADMIN_WEB_IMAGE` | `ghcr.io/viettechno/vietmath-{backend,web,admin-web}` | Other images, e.g. ones built locally (with `E2E_SKIP_PULL=1`)                                                                                                  |
+| `E2E_BASE_URL`                                  | `http://localhost:8080`                               | The student web under test (web and `/api` on one origin)                                                                                                       |
+| `E2E_ADMIN_URL`                                 | `http://localhost:8081`                               | The admin web under test (staff pages; `/api` on the same origin)                                                                                               |
+| `E2E_MAILPIT_URL`                               | `http://localhost:8025`                               | Mailpit, to read email codes. Empty: tests that need a code are skipped                                                                                         |
+| `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`         | `admin@vietmath.test`, `E2eAdmin123`                  | An existing System Admin. On a fresh stack the first run sets up its second factor and keeps it in `.auth/`, so later runs can sign in again                    |
+| `E2E_ADMIN_TOTP_SECRET`                         | empty                                                 | The key of its authenticator app, when the second factor is set up already (staging). Use an account that only the tests use: a run replaces its recovery codes |
+| `E2E_MAIL_DOMAIN`                               | `vietmath.test`                                       | Domain of the email addresses the tests create                                                                                                                  |
 
 The images in GHCR are `linux/amd64` only (the VMs are x86_64). On a Mac with Apple Silicon they run under emulation, which is slow: build the three images from the sources (`docker build` in each repository; the two webs need the build secret of their README) and pass them with the variables above and `E2E_SKIP_PULL=1`.
 
@@ -121,7 +124,7 @@ workflow does this from GitHub Actions:
 ```bash
 E2E_BASE_URL=https://vietmath-staging.viettechno.com E2E_ADMIN_URL=https://vietmath-admin-staging.viettechno.com \
 E2E_MAILPIT_URL=https://blackbox:<password>@vietmath-mailpit-staging.viettechno.com \
-E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npx playwright test
+E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… E2E_ADMIN_TOTP_SECRET=… npx playwright test
 ```
 
 This leaves test accounts, topics, questions and one exam pack per run on staging.
@@ -141,6 +144,8 @@ This leaves test accounts, topics, questions and one exam pack per run on stagin
 - **Find elements like a user does:** by role and visible label
   (`getByRole('button', { name: 'Approve and publish' })`), not by CSS classes. Tests read
   the English labels. `uiLanguage` sets the language a browser starts in.
+- **Staff need a code.** `signInStaff(page, staff)` enters one; `await staff.api.code()` gives a code
+  nobody used yet, for what asks for one (payment details, another System Admin).
 - **No sleeps.** Use web-first assertions (`await expect(locator).toBeVisible()`), which
   wait. Emails are read with `Inbox` (`support/mailpit.ts`): `mark()` before the action
   that sends one, then `nextCode()`.
@@ -157,6 +162,8 @@ scripts/               stack-up.sh, stack-down.sh
 support/
   env.ts               settings from environment variables
   api.ts               REST API client for test set-up
+  mfa.ts               the second factor of an account: authenticator app and recovery codes
+  rootAdmin.ts         the System Admin the workers share
   fixtures.ts          accounts, topics, exam pack, extra browsers
   mailpit.ts           reads email codes
   data.ts              unique emails, phone numbers, names
@@ -182,7 +189,8 @@ The HTML report, traces, videos and the app log are uploaded as the
 deployment instead of a stack of its own: on demand (`grep` input, default `@smoke`) and every
 Sunday at 08:30 Vietnam time, after the blackbox tests (08:00). It reads the addresses and
 logins from the secrets `E2E_STAGING_BASE_URL`, `E2E_STAGING_ADMIN_URL`,
-`E2E_STAGING_MAILPIT_URL`, `E2E_STAGING_ADMIN_EMAIL` and `E2E_STAGING_ADMIN_PASSWORD`.
+`E2E_STAGING_MAILPIT_URL`, `E2E_STAGING_ADMIN_EMAIL`, `E2E_STAGING_ADMIN_PASSWORD` and
+`E2E_STAGING_ADMIN_TOTP_SECRET`.
 
 ### CI setup (once)
 

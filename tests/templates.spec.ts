@@ -71,7 +71,7 @@ test.describe('Question templates', { tag: '@smoke' }, () => {
     const marker = unique('apples');
     const prompt = `A store has {a} apples and sells {b} of them. How many are left? (${marker})`;
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
     await new QuestionEditor(page).classify({ topics: [topic.nameEn] });
     await fillApplesTemplate(page, prompt);
@@ -130,7 +130,7 @@ test.describe('Question templates', { tag: '@smoke' }, () => {
     const creator = await accounts.staff('CONTENT_CREATOR');
     const topic = await newTopic();
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
     await new QuestionEditor(page).classify({ topics: [topic.nameEn] });
     // a is at least 5 and b at most 4: "a < b" never holds.
@@ -193,7 +193,7 @@ test.describe('Question templates', { tag: '@smoke' }, () => {
     });
     await creator.api.act(q.id, 'submit-review');
 
-    await signInStaff(page, reviewer.email, reviewer.password);
+    await signInStaff(page, reviewer);
     await page.goto(adminSite(`/questions/${q.id}`));
     const preview = page.getByRole('region', { name: 'Preview' });
     await expect(preview).toContainText('a: Whole number, 5 to 20');

@@ -50,7 +50,7 @@ test.describe('Mock exam blueprints', () => {
     const geometry = await newTopic();
     const name = unique('Standard mock');
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page
       .getByRole('navigation', { name: 'Staff', exact: true })
       .getByRole('link', { name: 'Mock exams' })
@@ -123,7 +123,7 @@ test.describe('Mock exam blueprints', () => {
     const time = await newTopic();
     const geometry = await newTopic();
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/mock-exams/new'));
     const form = page.getByRole('form', { name: 'New blueprint' });
     const save = form.getByRole('button', { name: 'Save' });
@@ -202,7 +202,7 @@ test.describe('Mock exam blueprints', () => {
     await publish(creator, reviewer, time, 'EASY', 2);
     await publish(creator, reviewer, geometry, 'EASY', 1);
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/mock-exams'));
     await expect(page.getByRole('row').filter({ hasText: blueprint.name })).toContainText(
       'Not enough questions',
@@ -219,7 +219,7 @@ test.describe('Mock exam blueprints', () => {
     const other = await page.context().browser()!.newContext();
     const reviewerPage = await other.newPage();
     await reviewerPage.addInitScript(() => window.localStorage.setItem('vietmath.lang', 'en'));
-    await signInStaff(reviewerPage, reviewer.email, reviewer.password);
+    await signInStaff(reviewerPage, reviewer);
     await reviewerPage.goto(adminSite('/mock-exams'));
     await expect(reviewerPage.getByRole('row').filter({ hasText: blueprint.name })).toContainText(
       'Not enough questions',
@@ -263,7 +263,7 @@ test.describe('Mock exam blueprints', () => {
       }
     }
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await openBlueprint(page, blueprint.name);
 
     const panel = page.getByRole('region', { name: 'Sample exam' });
@@ -337,7 +337,7 @@ test.describe('Mock exam blueprints', () => {
     });
     await publish(creator, reviewer, time, 'EASY', 1);
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await openBlueprint(page, blueprint.name);
 
     const panel = page.getByRole('region', { name: 'Sample exam' });
@@ -394,7 +394,7 @@ test.describe('Mock exam blueprints', () => {
     });
     const draft = await creator.api.createBlueprint({ ...shape, name: unique('Draft mock') });
 
-    await signInStaff(page, reviewer.email, reviewer.password);
+    await signInStaff(page, reviewer);
     const row = page.getByRole('row').filter({ hasText: active.name });
     const questionBank = page.getByLabel('Question bank', { exact: true });
 

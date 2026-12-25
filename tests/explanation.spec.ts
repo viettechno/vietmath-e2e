@@ -16,7 +16,7 @@ test.describe('The explanation of a question', () => {
     const topic = await newTopic();
     const editor = new QuestionEditor(page);
 
-    await signInStaff(page, creator.email, creator.password);
+    await signInStaff(page, creator);
     await page.goto(adminSite('/questions/new'));
     await editor.classify({ topics: [topic.nameEn], language: 'English + Vietnamese' });
     await page.getByLabel('Question (English)').fill('What is 2 + 3?');
@@ -95,7 +95,7 @@ test.describe('The explanation of a question', () => {
     );
     await creator.api.act(q.id, 'submit-review');
 
-    await signInStaff(page, reviewer.email, reviewer.password);
+    await signInStaff(page, reviewer);
     await page.goto(adminSite(`/questions/${q.id}`));
     await expect(page.getByText(/still lacks Vietnamese text/)).toBeVisible();
 

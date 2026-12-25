@@ -148,7 +148,7 @@ test.describe('Reports and parent links (admin web)', () => {
     });
 
     const sysAdmin = await accounts.staff('SYSTEM_ADMIN');
-    await signInStaff(page, sysAdmin.email, sysAdmin.password);
+    await signInStaff(page, sysAdmin);
     await page
       .getByRole('navigation', { name: 'Staff', exact: true })
       .getByRole('link', { name: 'Reports' })
@@ -174,7 +174,7 @@ test.describe('Reports and parent links (admin web)', () => {
     const sysAdmin = await accounts.staff('SYSTEM_ADMIN');
     const parent = await accounts.customer('PARENT');
     const student = await accounts.customer();
-    await signInStaff(page, sysAdmin.email, sysAdmin.password);
+    await signInStaff(page, sysAdmin);
 
     await page.goto(adminSite(`/users/${parent.id}`));
     const section = page.getByRole('region', { name: 'Children' });
