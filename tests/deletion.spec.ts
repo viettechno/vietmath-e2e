@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { publicApi } from '../support/api';
 import { test } from '../support/fixtures';
 import { Inbox } from '../support/mailpit';
 import { adminSite, enterPassword, signIn, signInStaff } from '../support/pages/auth';
@@ -7,8 +8,6 @@ import { adminSite, enterPassword, signIn, signInStaff } from '../support/pages/
 // The API checks every rule (the blackbox suite).
 
 const PIN = '2468';
-/** SUPPORT_EMAIL of stack/docker-compose.yml. */
-const SUPPORT = 'support@vietmath.test';
 
 test.describe('Deleting an account', () => {
   test('E2E-DEL-01 · A parent finds the public page, deletes the account and is signed out', async ({
@@ -27,7 +26,9 @@ test.describe('Deleting an account', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Delete your VietMath account',
     );
-    await expect(page.getByRole('link', { name: SUPPORT })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: (await publicApi.appConfig()).supportEmail }),
+    ).toBeVisible();
     await page.getByRole('link', { name: 'Sign in and delete the account' }).click();
     await page.getByLabel('Email').fill(parent.email);
     await page.getByLabel('Password', { exact: true }).fill(parent.password);
