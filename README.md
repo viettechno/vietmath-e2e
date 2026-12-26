@@ -54,6 +54,7 @@ browser can show.
 | `tests/orders.spec.ts`         | ORD-01, 03, 07, 08, 12, 13 (admin web: payments, refunds, entitlements)                            |
 | `tests/student.spec.ts`        | ORD-01 to 08, 10, 13 and ATT-01, 03, 08, 09 (student web: buying, proof, refunds, exams, practice) |
 | `tests/family.spec.ts`         | ORD-15 (a parent buys, upgrades and reassigns a plan)                                              |
+| `tests/deletion.spec.ts`       | DEL-01 to 03 (deleting an account, and what a System Admin sees afterwards)                        |
 | `tests/sharedBank.spec.ts`     | BLP-09 (blueprints and subtopics: the disabled related topics, the content gaps)                   |
 | `tests/reporting.spec.ts`      | PRG-01, PRG-02, RPT-01, LINK-04 (progress, the parent pages, the gap report, parent links)         |
 

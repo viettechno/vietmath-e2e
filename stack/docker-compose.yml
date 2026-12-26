@@ -78,6 +78,7 @@ services:
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
       SMTP_FROM: no-reply@vietmath.test
+      SUPPORT_EMAIL: support@vietmath.test
       MEDIA_BACKEND: local
       MEDIA_LOCAL_DIR: /data/media
       # Exams are generated from the bank as it is now (no cache), so a new question counts at once.
