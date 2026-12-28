@@ -253,6 +253,7 @@ const patch = (body: unknown): RequestInit => ({ method: 'PATCH', body: JSON.str
 /** Calls that need no account. */
 export const publicApi = {
   hello: () => call<{ message: string; version: string }>('/hello'),
+  appConfig: () => call<{ privacyPolicyVersion: string; supportEmail: string }>('/app-config'),
   competitions: (gradeId?: number) =>
     call<Competition[]>(gradeId ? `/competitions?gradeId=${gradeId}` : '/competitions'),
   /** Only exam packs on sale are listed for the public. */
@@ -467,7 +468,7 @@ export class Api {
 
   /** Adds a child profile, with the consent to the privacy policy in force. */
   addProfile = async (fullName: string) => {
-    const { privacyPolicyVersion } = await call<{ privacyPolicyVersion: string }>('/app-config');
+    const { privacyPolicyVersion } = await publicApi.appConfig();
     return this.call<{ id: string; fullName: string }>(
       '/parents/me/children',
       post({ fullName, consent: { accepted: true, policyVersion: privacyPolicyVersion } }),

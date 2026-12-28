@@ -246,7 +246,9 @@ test.describe('Numeric questions in exams', () => {
 
     // On a computer: Enter saves and does not submit.
     await open(page, student);
-    await expect(page.getByRole('group', { name: /^Question 1 / }).getByRole('radio')).toHaveCount(4);
+    await expect(page.getByRole('group', { name: /^Question 1 / }).getByRole('radio')).toHaveCount(
+      4,
+    );
     const halfBox = question(page, half).getByRole('textbox');
     await halfBox.fill('2/4');
     await halfBox.press('Enter');
