@@ -71,6 +71,7 @@ test.describe('Interface language and accounts', () => {
     await page.getByLabel('Email').fill(english);
     await page.getByLabel('Phone number').fill(uniquePhone());
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await page.getByLabel('Confirm password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
     expect((await englishInbox.nextCode()).subject).toBe('Your VietMath verification code');
@@ -86,6 +87,7 @@ test.describe('Interface language and accounts', () => {
     await other.getByLabel('Email').fill(vietnamese);
     await other.getByLabel('Số điện thoại').fill(uniquePhone());
     await other.getByLabel('Mật khẩu', { exact: true }).fill(PASSWORD);
+    await other.getByLabel('Xác nhận mật khẩu').fill(PASSWORD);
     await other.getByRole('button', { name: 'Tạo tài khoản', exact: true }).click();
     expect((await vietnameseInbox.nextCode()).subject).toBe('Mã xác thực VietMath của bạn');
   });
