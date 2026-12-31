@@ -27,7 +27,8 @@ test.describe('Passwords', { tag: '@smoke' }, () => {
     const { code, subject } = await inbox.nextCode();
     expect(subject).toBe('Your VietMath password reset code');
     await page.getByLabel('Code', { exact: true }).fill(code);
-    await page.getByLabel('New password').fill(newPassword);
+    await page.getByLabel('New password', { exact: true }).fill(newPassword);
+    await page.getByLabel('Confirm new password').fill(newPassword);
     await page.getByRole('button', { name: 'Set new password' }).click();
 
     await expect(page.getByRole('heading', { name: 'Password updated' })).toBeVisible();

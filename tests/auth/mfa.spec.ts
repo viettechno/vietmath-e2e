@@ -50,7 +50,7 @@ test.describe('Two-factor sign-in', () => {
       await expect(section.getByText(/It is off/)).toBeVisible();
 
       await section.getByRole('button', { name: 'Turn on' }).click();
-      await section.getByLabel('Password').fill(student.password);
+      await section.getByLabel('Password', { exact: true }).fill(student.password);
       await section.getByRole('button', { name: 'Continue' }).click();
       const mfa = await setUpSecondFactor(page);
       await expect(section.getByText(/Recovery codes left: 10/)).toBeVisible();
