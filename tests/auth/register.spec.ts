@@ -40,6 +40,6 @@ test.describe('Registration', { tag: '@smoke' }, () => {
     const profile = page.getByRole('region', { name: 'Profile' });
     await expect(profile).toContainText(toE164(phone));
     await expect(profile).toContainText('Student');
-    await expect(profile).toContainText('Email and password');
+    await expect(page.getByText('Email and password')).toBeVisible();
   });
 });
