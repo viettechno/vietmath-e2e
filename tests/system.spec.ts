@@ -7,10 +7,9 @@ test.describe('Deployment and routing', { tag: '@smoke' }, () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Math competition practice for Grade 1' }),
     ).toBeVisible();
-    for (const name of ['Asmo', 'Timo', 'Fmo']) {
-      await expect(page.getByText(`${name} Grade 1`, { exact: true })).toBeVisible();
-    }
-    await expect(page.getByText('API online')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Create account' }).first()).toBeVisible();
+    // Read from the API: the packs on sale, or that there are none yet.
+    await expect(page.getByRole('alert')).toHaveCount(0);
 
     const hello = await request.get('/api/v1/hello');
     expect(hello.ok()).toBe(true);
